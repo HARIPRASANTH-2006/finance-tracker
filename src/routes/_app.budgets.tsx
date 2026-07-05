@@ -10,15 +10,21 @@ import { EmptyState } from "@/components/finance/EmptyState";
 import { BudgetFormDialog } from "@/components/finance/BudgetFormDialog";
 import { api } from "@/services/api";
 import { usePreferences } from "@/context/PreferencesContext";
-
+import type { Budget } from "@/types/finance";
+import { ConfirmDialog } from "@/components/finance/ConfirmDialog";
 export const Route = createFileRoute("/_app/budgets")({
   component: BudgetsPage,
-  head: () => ({ meta: [{ title: "Budgets — Finvue" }] }),
+  head: () => ({ meta: [{ title: "Budgets — BudgetWise" }] }),
 });
 
 function BudgetsPage() {
   const { formatCurrency } = usePreferences();
   const [open, setOpen] = useState(false);
+//  const [open, setOpen] = useState(false);
+
+const [editBudget, setEditBudget] = useState<Budget | null>(null);
+const [deleteBudget, setDeleteBudget] = useState<Budget | null>(null);
+
   const budgets = useQuery({ queryKey: ["budgets"], queryFn: () => api.getBudgets() });
 
   return (
@@ -44,7 +50,9 @@ function BudgetsPage() {
       ) : budgets.data && budgets.data.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {budgets.data.map((b) => {
-            const pct = b.amount ? Math.min(100, (b.spent / b.amount) * 100) : 0;
+            //const pct = b.amount ? Math.min(100, (b.spent / b.amount) * 100) : 0;
+            const spent = b.spent ?? 0;
+const pct = b.amount ? Math.min(100, (spent / b.amount) * 100) : 0;
             return (
               <Card key={b.id}>
                 <CardContent className="space-y-3 p-5">
@@ -59,9 +67,27 @@ function BudgetsPage() {
                   </div>
                   <Progress value={pct} />
                   <p className="text-sm">
-                    <span className="font-medium">{formatCurrency(b.spent)}</span>
+                    <span className="font-medium">{formatCurrency(spent)}</span>
                     <span className="text-muted-foreground"> of {formatCurrency(b.amount)}</span>
                   </p>
+                  <div className="flex justify-end gap-2 pt-2">
+  <Button
+    size="sm"
+    variant="ghost"
+    onClick={() => setEditBudget(b)}
+  >
+    Edit
+  </Button>
+
+  <Button
+    size="sm"
+    variant="ghost"
+    className="text-destructive"
+    onClick={() => setDeleteBudget(b)}
+  >
+    Delete
+  </Button>
+</div>
                 </CardContent>
               </Card>
             );
@@ -76,7 +102,33 @@ function BudgetsPage() {
         />
       )}
 
-      <BudgetFormDialog open={open} onOpenChange={setOpen} />
+      <BudgetFormDialog
+  open={open}
+  onOpenChange={setOpen}
+  mode="create"
+/>
+<ConfirmDialog
+  open={!!deleteBudget}
+  onOpenChange={(o) => !o && setDeleteBudget(null)}
+  title="Delete budget?"
+  description="This action cannot be undone."
+  confirmLabel="Delete"
+  destructive
+  onConfirm={async () => {
+    if (deleteBudget) {
+      await api.deleteBudget(deleteBudget.id);
+    }
+
+    setDeleteBudget(null);
+  }}
+/>
+
+<BudgetFormDialog
+  open={!!editBudget}
+  onOpenChange={(o) => !o && setEditBudget(null)}
+  mode="edit"
+  budget={editBudget ?? undefined}
+/>
     </div>
   );
 }

@@ -34,14 +34,23 @@ function ProfilePage() {
   const [language, setLanguage] = useState("en");
   const [notifEmail, setNotifEmail] = useState(true);
   const [notifPush, setNotifPush] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+const [newPassword, setNewPassword] = useState("");
+const [confirmPassword, setConfirmPassword] = useState("");
 
+  // useEffect(() => {
+  //   if (data) {
+  //     setName(data.name);
+  //     setEmail(data.email);
+  //     setLanguage(data.language);
+  //   }
+  // }, [data]);
   useEffect(() => {
-    if (data) {
-      setName(data.name);
-      setEmail(data.email);
-      setLanguage(data.language);
-    }
-  }, [data]);
+  if (data) {
+    setName(data.name);
+    setEmail(data.email);
+  }
+}, [data]);
 
   return (
     <div className="space-y-6">
@@ -84,7 +93,7 @@ function ProfilePage() {
               className="grid gap-4 sm:grid-cols-2"
               onSubmit={async (e) => {
                 e.preventDefault();
-                await api.updateProfile({ name, email, language });
+                await api.updateProfile({ name, email});
                 toast.success("Profile updated");
               }}
             >
@@ -154,22 +163,57 @@ function ProfilePage() {
           <CardContent>
             <form
               className="grid gap-4 sm:grid-cols-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                toast.success("Password updated (demo)");
-              }}
+              onSubmit={async (e) => {
+  e.preventDefault();
+
+  if (newPassword !== confirmPassword) {
+    toast.error("Passwords do not match");
+    return;
+  }
+
+  try {
+    await api.changePassword({
+      currentPassword,
+      newPassword,
+    });
+
+    toast.success("Password updated successfully");
+
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+
+  } catch (err: any) {
+    toast.error(err.message);
+  }
+}}
             >
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="curr">Current password</Label>
-                <Input id="curr" type="password" />
+                <Input
+  id="curr"
+  type="password"
+  value={currentPassword}
+  onChange={(e) => setCurrentPassword(e.target.value)}
+/>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="new">New password</Label>
-                <Input id="new" type="password" />
+                <Input
+  id="new"
+  type="password"
+  value={newPassword}
+  onChange={(e) => setNewPassword(e.target.value)}
+/>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="conf">Confirm password</Label>
-                <Input id="conf" type="password" />
+                <Input
+  id="conf"
+  type="password"
+  value={confirmPassword}
+  onChange={(e) => setConfirmPassword(e.target.value)}
+/>
               </div>
               <div className="sm:col-span-2">
                 <Button type="submit">Update password</Button>

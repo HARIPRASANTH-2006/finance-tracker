@@ -23,7 +23,7 @@ function LoginPage() {
     setLoading(true);
     try {
       await api.login({ email, password });
-      toast.success("Signed in (demo)");
+      toast.success("Login Successful");
       navigate({ to: "/dashboard" });
     } catch {
       toast.error("Sign in failed");

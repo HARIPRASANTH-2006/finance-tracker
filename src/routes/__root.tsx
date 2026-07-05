@@ -79,13 +79,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Finvue — Personal Finance Tracker" },
+      { title: "BudgetWise — Personal Finance Tracker" },
       {
         name: "description",
         content:
           "Track income, expenses, budgets, and savings goals with a clean, modern personal finance dashboard.",
       },
-      { property: "og:title", content: "Finvue — Personal Finance Tracker" },
+      { property: "og:title", content: "BudgetWise — Personal Finance Tracker" },
       {
         property: "og:description",
         content:

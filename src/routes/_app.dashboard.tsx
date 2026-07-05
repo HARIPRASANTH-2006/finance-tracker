@@ -12,7 +12,7 @@ import { usePreferences } from "@/context/PreferencesContext";
 
 export const Route = createFileRoute("/_app/dashboard")({
   component: DashboardPage,
-  head: () => ({ meta: [{ title: "Dashboard — Finvue" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — BudgetWise" }] }),
 });
 
 function DashboardPage() {
@@ -43,14 +43,14 @@ function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Current Balance"
-          value={formatCurrency(summary.data?.balance)}
+          value={formatCurrency(summary.data?.currentBalance)}
           icon={<Wallet className="h-5 w-5" />}
           loading={summary.isLoading}
           hint="Across all accounts"
         />
         <StatCard
           label="Total Income"
-          value={formatCurrency(summary.data?.income)}
+          value={formatCurrency(summary.data?.totalIncome)}
           icon={<ArrowUpRight className="h-5 w-5" />}
           loading={summary.isLoading}
           trend="up"
@@ -58,7 +58,7 @@ function DashboardPage() {
         />
         <StatCard
           label="Total Expense"
-          value={formatCurrency(summary.data?.expense)}
+          value={formatCurrency(summary.data?.totalExpense)}
           icon={<ArrowDownRight className="h-5 w-5" />}
           loading={summary.isLoading}
           trend="down"
@@ -136,8 +136,8 @@ function DashboardPage() {
               </>
             ) : summary.data ? (
               <div className="space-y-3 text-sm">
-                <Row label="Income" value={formatCurrency(summary.data.income)} />
-                <Row label="Expense" value={formatCurrency(summary.data.expense)} />
+                <Row label="Income" value={formatCurrency(summary.data.totalIncome)} />
+                <Row label="Expense" value={formatCurrency(summary.data.totalExpense)} />
                 <Row label="Savings" value={formatCurrency(summary.data.savings)} />
               </div>
             ) : (

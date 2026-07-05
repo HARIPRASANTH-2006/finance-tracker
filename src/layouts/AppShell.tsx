@@ -41,7 +41,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <Wallet className="h-5 w-5" />
         </div>
         <div className="leading-tight">
-          <p className="text-sm font-semibold">Finvue</p>
+          <p className="text-sm font-semibold">BudgetWise</p>
           <p className="text-[11px] text-muted-foreground">Personal Finance</p>
         </div>
       </div>

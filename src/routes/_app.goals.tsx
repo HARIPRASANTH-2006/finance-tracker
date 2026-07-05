@@ -11,15 +11,20 @@ import { EmptyState } from "@/components/finance/EmptyState";
 import { GoalFormDialog } from "@/components/finance/GoalFormDialog";
 import { api } from "@/services/api";
 import { usePreferences } from "@/context/PreferencesContext";
+import { ConfirmDialog } from "@/components/finance/ConfirmDialog";
+import { useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/_app/goals")({
   component: GoalsPage,
-  head: () => ({ meta: [{ title: "Savings Goals — Finvue" }] }),
+  head: () => ({ meta: [{ title: "Savings Goals — BudgetWise" }] }),
 });
 
 function GoalsPage() {
   const { formatCurrency } = usePreferences();
+  const [editGoal, setEditGoal] = useState<any>(null);
+  const [deleteGoal, setDeleteGoal] = useState<any>(null);
   const [open, setOpen] = useState(false);
+  const queryClient = useQueryClient();
   const goals = useQuery({ queryKey: ["goals"], queryFn: () => api.getGoals() });
 
   return (
@@ -66,6 +71,24 @@ function GoalsPage() {
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">Deadline: {g.deadline}</p>
+                  <div className="flex justify-end gap-2 pt-2">
+  <Button
+    size="sm"
+    variant="ghost"
+    onClick={() => setEditGoal(g)}
+  >
+    Edit
+  </Button>
+
+  <Button
+    size="sm"
+    variant="ghost"
+    className="text-destructive"
+    onClick={() => setDeleteGoal(g)}
+  >
+    Delete
+  </Button>
+</div>
                 </CardContent>
               </Card>
             );
@@ -80,7 +103,37 @@ function GoalsPage() {
         />
       )}
 
-      <GoalFormDialog open={open} onOpenChange={setOpen} />
+      <GoalFormDialog
+  open={open}
+  onOpenChange={setOpen}
+  mode="create"
+/>
+<ConfirmDialog
+  open={!!deleteGoal}
+  onOpenChange={(o) => !o && setDeleteGoal(null)}
+  title="Delete goal?"
+  description="This action cannot be undone."
+  confirmLabel="Delete"
+  destructive
+  onConfirm={async () => {
+  if (deleteGoal) {
+    await api.deleteGoal(deleteGoal.id);
+
+    await queryClient.invalidateQueries({
+      queryKey: ["goals"],
+    });
+  }
+
+  setDeleteGoal(null);
+}}
+/>
+
+<GoalFormDialog
+  open={!!editGoal}
+  onOpenChange={(o) => !o && setEditGoal(null)}
+  mode="edit"
+  goal={editGoal ?? undefined}
+/>
     </div>
   );
 }

@@ -22,7 +22,7 @@ import { api } from "@/services/api";
 
 export const Route = createFileRoute("/_app/analytics")({
   component: AnalyticsPage,
-  head: () => ({ meta: [{ title: "Analytics — Finvue" }] }),
+  head: () => ({ meta: [{ title: "Analytics — BudgetWise" }] }),
 });
 
 const palette = [

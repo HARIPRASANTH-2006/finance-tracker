@@ -28,6 +28,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import jsPDF from "jspdf";
 
 export const Route = createFileRoute("/_app/reports")({
   component: ReportsPage,
@@ -39,12 +40,96 @@ function ReportsPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
-  const summary = useQuery({ queryKey: ["dashboard"], queryFn: () => api.getDashboard() });
+ // const summary = useQuery({ queryKey: ["dashboard"], queryFn: () => api.getDashboard() });
+ const summary = useQuery({
+  queryKey: ["reports"],
+  queryFn: () => api.getReportSummary(),
+});
   const tx = useQuery({
     queryKey: ["transactions", { from, to, pageSize: 50 }],
     queryFn: () => api.getTransactions({ from, to, pageSize: 50 }),
   });
   const analytics = useQuery({ queryKey: ["analytics"], queryFn: () => api.getAnalytics() });
+
+  const handleExportCSV = () => {
+
+  if (!tx.data?.items.length) {
+    alert("No transactions to export");
+    return;
+  }
+
+  const headers = [
+    "Date",
+    "Type",
+    "Category",
+    "Amount",
+    "Description",
+  ];
+
+  // const rows = tx.data.items.map((t) => [
+  //   t.date,
+  //   t.type,
+  //   t.category,
+  //   t.amount,
+  //   t.description,
+  // ]);
+  const rows = tx.data.items.map((t: any) =>  [
+  t.date,
+  t.type,
+  t.category,
+  t.amount,
+  t.description,
+]);
+
+  // const csvContent = [
+  //   headers.join(","),
+  //   ...rows.map((row) => row.join(",")),
+  // ].join("\n");
+//   const csvContent = [
+//   headers.join(","),
+//   ...rows.map((row: (string | number)[]) => row.join(",")),
+// ].join("\n");
+const csvContent = [
+  headers.join(","),
+  ...rows.map((row: any[]) => row.join(",")),
+].join("\n");
+
+  const blob = new Blob([csvContent], {
+    type: "text/csv;charset=utf-8;",
+  });
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "transactions-report.csv";
+
+  document.body.appendChild(link);
+
+  link.click();
+
+  document.body.removeChild(link);
+
+  URL.revokeObjectURL(url);
+};
+
+const handleExportPDF = () => {
+
+  const doc = new jsPDF();
+
+  doc.setFontSize(18);
+  doc.text("Finance Report", 20, 20);
+
+  doc.setFontSize(12);
+
+  doc.text(`Income : ${formatCurrency(summary.data?.income ?? 0)}`, 20, 40);
+  doc.text(`Expense : ${formatCurrency(summary.data?.expense ?? 0)}`, 20, 50);
+  doc.text(`Balance : ${formatCurrency(summary.data?.balance ?? 0)}`, 20, 60);
+  doc.text(`Savings : ${formatCurrency(summary.data?.savings ?? 0)}`, 20, 70);
+
+  doc.save("finance-report.pdf");
+};
 
   return (
     <div className="space-y-6">
@@ -64,12 +149,20 @@ function ReportsPage() {
             <Label htmlFor="to" className="text-xs">To</Label>
             <Input id="to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
-          <Button variant="outline">
+          {/* <Button variant="outline">
             <Download className="mr-1 h-4 w-4" /> Export CSV
-          </Button>
-          <Button variant="outline">
+          </Button> */}
+          <Button variant="outline" onClick={handleExportCSV}>
+  <Download className="mr-1 h-4 w-4" />
+  Export CSV
+</Button>
+          {/* <Button variant="outline">
             <FileText className="mr-1 h-4 w-4" /> Export PDF
-          </Button>
+          </Button> */}
+          <Button variant="outline" onClick={handleExportPDF}>
+  <FileText className="mr-1 h-4 w-4" />
+  Export PDF
+</Button>
         </div>
       </div>
 

@@ -9,7 +9,7 @@ import { api } from "@/services/api";
 
 export const Route = createFileRoute("/register")({
   component: RegisterPage,
-  head: () => ({ meta: [{ title: "Create account — Finvue" }] }),
+  head: () => ({ meta: [{ title: "Create account — BudgetWise" }] }),
 });
 
 function RegisterPage() {
@@ -24,8 +24,10 @@ function RegisterPage() {
     setLoading(true);
     try {
       await api.register({ name, email, password });
-      toast.success("Account created (demo)");
-      navigate({ to: "/dashboard" });
+      // toast.success("Account created (demo)");
+      // navigate({ to: "/dashboard" });
+      toast.success("Account created successfully");
+      navigate({ to: "/login" });
     } catch {
       toast.error("Registration failed");
     } finally {

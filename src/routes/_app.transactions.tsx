@@ -158,7 +158,7 @@ function TransactionsPage() {
                       </TableCell>
                       <TableCell className="text-muted-foreground">{t.date}</TableCell>
                       <TableCell className="capitalize text-muted-foreground">
-                        {t.paymentMethod.replace("_", " ")}
+                      {t.payment_method?.replace("_", " ")}
                       </TableCell>
                       <TableCell className="text-right">
                         <span

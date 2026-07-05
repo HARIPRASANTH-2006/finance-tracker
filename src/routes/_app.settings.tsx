@@ -15,7 +15,8 @@ import { ConfirmDialog } from "@/components/finance/ConfirmDialog";
 import { toast } from "sonner";
 import { CURRENCIES } from "@/utils/categories";
 import { usePreferences } from "@/context/PreferencesContext";
-
+import { api } from "@/services/api";
+import { useNavigate } from "@tanstack/react-router";
 export const Route = createFileRoute("/_app/settings")({
   component: SettingsPage,
   head: () => ({ meta: [{ title: "Settings — Finvue" }] }),
@@ -33,6 +34,7 @@ const TIMEZONES = [
 
 function SettingsPage() {
   const { theme, setTheme, currency, setCurrency } = usePreferences();
+  const navigate = useNavigate();
   const [timezone, setTimezone] = useState("UTC");
   const [marketing, setMarketing] = useState(false);
   const [analytics, setAnalytics] = useState(true);
@@ -147,10 +149,25 @@ function SettingsPage() {
         description="This action is permanent and cannot be undone."
         confirmLabel="Yes, delete"
         destructive
-        onConfirm={() => {
-          toast.success("Account scheduled for deletion (demo)");
-          setConfirmDelete(false);
-        }}
+        onConfirm={async () => {
+  try {
+
+    await api.deleteAccount();
+
+    localStorage.removeItem("token");
+
+    toast.success("Account deleted successfully");
+
+    setConfirmDelete(false);
+
+    navigate({ to: "/login" });
+
+  } catch (err: any) {
+
+    toast.error(err.message);
+
+  }
+}}
       />
     </div>
   );

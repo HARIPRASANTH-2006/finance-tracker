@@ -19,7 +19,7 @@ export function AuthLayout({
           <div className="grid h-10 w-10 place-items-center rounded-lg bg-white/15 backdrop-blur">
             <Wallet className="h-5 w-5" />
           </div>
-          <span className="text-lg font-semibold">Finvue</span>
+          <span className="text-lg font-semibold">BudgetWise</span>
         </div>
         <div className="space-y-4">
           <h2 className="text-3xl font-semibold leading-tight">
@@ -30,7 +30,7 @@ export function AuthLayout({
             actually goes — all in one calm dashboard.
           </p>
         </div>
-        <p className="text-xs text-white/60">© {new Date().getFullYear()} Finvue.</p>
+        <p className="text-xs text-white/60">© {new Date().getFullYear()} BudgetWise.</p>
       </div>
 
       <div className="flex items-center justify-center bg-background px-6 py-12">
@@ -40,7 +40,7 @@ export function AuthLayout({
               <div className="grid h-9 w-9 place-items-center rounded-lg gradient-brand text-white">
                 <Wallet className="h-5 w-5" />
               </div>
-              <span className="text-base font-semibold">Finvue</span>
+              <span className="text-base font-semibold">BudgetWise</span>
             </div>
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
